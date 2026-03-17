@@ -1,0 +1,39 @@
+services:
+  publisher:
+    build: .
+    container_name: pg18-cron
+    environment:
+      POSTGRES_DB: testdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 12345
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql
+      - ./scripts:/scripts
+    command:
+      - "postgres"
+      - "-c"
+      - "shared_preload_libraries=pg_cron"
+      - "-c"
+      - "cron.database_name=testdb"
+      - "-c"
+      - "wal_level=logical"
+      - "-c"
+      - "listen_addresses=*"
+
+  subscriber:
+    image: postgres:18
+    container_name: pg18-subscriber
+    environment:
+      POSTGRES_DB: testdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 12345
+    ports:
+      - "5433:5432"
+    volumes:
+      - sub_data:/var/lib/postgresql
+      - ./scripts:/scripts
+volumes:
+  pg_data: {}
+  sub_data: {}
